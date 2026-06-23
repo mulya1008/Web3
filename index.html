@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PAO Wallet — PriaSolo Token Dashboard</title>
+<meta name="description" content="PAO Wallet — dashboard Web3 untuk token PriaSolo (PAO) di Ethereum Sepolia." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ===================== TOAST CONTAINER ===================== -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ===================== TX PENDING MODAL ===================== -->
+<div id="txModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-spinner"></div>
+    <div class="modal-title" id="txModalTitle">Menunggu Konfirmasi</div>
+    <div class="modal-desc" id="txModalDesc">Silakan konfirmasi transaksi pada popup MetaMask Anda.</div>
+  </div>
+</div>
+
+<!-- ===================== SIDEBAR OVERLAY (mobile) ===================== -->
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">P</div>
+      <div>
+        <div class="brand-name">PAO Wallet</div>
+        <div class="brand-tag">PriaSolo Token</div>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="transfer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V7m0 0l-4 4m4-4l4 4M17 7v10m0 0l4-4m-4 4l-4-4"/></svg>
+        Transfer
+      </button>
+      <button class="nav-item" data-view="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Riwayat Transaksi
+      </button>
+      <button class="nav-item" data-view="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        Profil Token
+      </button>
+      <button class="nav-item" data-view="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
+        Statistik
+      </button>
+
+      <div class="nav-admin-section" id="navAdminSection">
+        <div class="nav-divider">Admin</div>
+        <button class="nav-item" data-view="mint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          Mint Token
+        </button>
+        <button class="nav-item" data-view="burn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 17a2.5 2.5 0 002.5-2.5c0-1.74-2-2.875-2-5 0 0-1.5 1.5-1.5 3 0 0-1.5-.5-1.5-2 0 0-2 1.5-2 3.5z"/><path d="M14 6c-1 1.5-1 3 0 4.5"/></svg>
+          Burn Token
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>PAO Wallet v1.0</div>
+      <div>Ethereum Sepolia Testnet</div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="main-content">
+
+    <!-- ----------- TOPBAR (selalu tampil) ----------- -->
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="menu-toggle" id="menuToggle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard</div>
+          <div class="page-subtitle" id="pageSubtitle">Ringkasan akun dan token PAO Anda</div>
+        </div>
+      </div>
+
+      <div class="wallet-box">
+        <span class="network-pill" id="networkPill">
+          <span class="network-dot"></span>
+          <span id="networkPillText">Sepolia</span>
+        </span>
+
+        <div class="wallet-chip" id="walletChip" title="Klik untuk lihat di Etherscan">
+          <div class="wallet-chip-avatar" id="walletAvatar">P</div>
+          <span class="wallet-chip-address" id="walletChipAddress">0x0000...0000</span>
+        </div>
+
+        <button class="btn btn-primary" id="connectBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 14h2"/></svg>
+          Connect Wallet
+        </button>
+
+        <button class="btn btn-secondary" id="disconnectBtn" style="display:none;">
+          Disconnect
+        </button>
+      </div>
+    </div>
+
+    <!-- ----------- CONNECT SCREEN (sebelum wallet terhubung) ----------- -->
+    <div id="connectScreen" class="connect-screen">
+      <div class="card connect-card">
+        <div class="connect-logo">P</div>
+        <div class="connect-title">Selamat Datang di PAO Wallet</div>
+        <div class="connect-desc">
+          Hubungkan MetaMask Anda untuk mulai mengelola token PriaSolo (PAO)
+          di jaringan Ethereum Sepolia — kirim, terima, dan pantau saldo Anda.
+        </div>
+        <button class="btn btn-primary btn-block" id="connectBtnMain">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 14h2"/></svg>
+          Connect MetaMask
+        </button>
+        <div class="connect-warning" id="metamaskWarning" style="display:none;">
+          MetaMask tidak terdeteksi di browser ini. Silakan pasang ekstensi
+          MetaMask terlebih dahulu untuk dapat menggunakan PAO Wallet.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== APP CONTENT (setelah connect) ===================== -->
+    <div id="appContent" style="display:none;">
+
+      <!-- ----------- VIEW: DASHBOARD ----------- -->
+      <section class="view active" id="view-dashboard">
+
+        <div class="grid grid-4" style="margin-bottom:18px;">
+          <div class="card stat-card">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 14h2"/></svg>
+            </div>
+            <div class="stat-label">Saldo PAO</div>
+            <div class="stat-value" id="statPaoBalance"><span class="skeleton" style="display:inline-block;width:80px;height:22px;"></span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+            </div>
+            <div class="stat-label">Saldo SepoliaETH</div>
+            <div class="stat-value" id="statEthBalance"><span class="skeleton" style="display:inline-block;width:80px;height:22px;"></span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <div class="stat-label">Total Supply PAO</div>
+            <div class="stat-value" id="statTotalSupply"><span class="skeleton" style="display:inline-block;width:80px;height:22px;"></span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <div class="stat-label">Network Aktif</div>
+            <div class="stat-value" id="statNetwork" style="font-size:16px;">—</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>
+              Informasi Akun
+            </div>
+            <div class="info-row">
+              <span class="info-label">Wallet Address</span>
+              <span class="info-value" id="infoWalletAddress">—
+                <button class="copy-btn" data-copy-target="infoWalletAddress" title="Copy">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+                </button>
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Token Name</span>
+              <span class="info-value" id="infoTokenName">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Token Symbol</span>
+              <span class="info-value" id="infoTokenSymbol">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Owner Contract</span>
+              <span class="info-value" id="infoOwner">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status Akun</span>
+              <span class="info-value" id="infoAccountStatus"><span class="badge" id="infoAccountBadge">User</span></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+              Aksi Cepat
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:6px;">
+              <button class="btn btn-primary btn-block" data-goto-view="transfer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V7m0 0l-4 4m4-4l4 4M17 7v10m0 0l4-4m-4 4l-4-4"/></svg>
+                Kirim Token PAO
+              </button>
+              <button class="btn btn-secondary btn-block" data-goto-view="history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                Lihat Riwayat Transaksi
+              </button>
+              <button class="btn btn-secondary btn-block" id="refreshDashboardBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0115.5-6.5L21 8M21 3v5h-5M21 12a9 9 0 01-15.5 6.5L3 16m0 5v-5h5"/></svg>
+                Refresh Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ----------- VIEW: TRANSFER ----------- -->
+      <section class="view" id="view-transfer">
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V7m0 0l-4 4m4-4l4 4M17 7v10m0 0l4-4m-4 4l-4-4"/></svg>
+              Transfer Token PAO
+            </div>
+
+            <form id="transferForm" autocomplete="off">
+              <div class="form-group">
+                <label class="form-label" for="transferTo">Wallet Tujuan</label>
+                <input type="text" id="transferTo" class="form-input" placeholder="0x..." />
+                <div class="form-error" id="transferToError">Alamat wallet tidak valid.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="transferAmount">Jumlah PAO</label>
+                <div class="input-suffix-wrap">
+                  <input type="text" id="transferAmount" class="form-input" placeholder="0.0" />
+                  <button type="button" class="input-suffix-btn" id="transferMaxBtn">MAX</button>
+                </div>
+                <div class="form-error" id="transferAmountError">Jumlah tidak valid.</div>
+                <div class="form-hint">Saldo tersedia: <span id="transferAvailableBalance">0</span> PAO</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="transferSubmitBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                Kirim Token
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+              Petunjuk
+            </div>
+            <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.7;">
+              Pastikan alamat wallet tujuan benar sebelum mengirim. Transaksi pada
+              blockchain bersifat permanen dan tidak dapat dibatalkan. Setiap transfer
+              akan meminta konfirmasi melalui popup MetaMask dan membutuhkan sedikit
+              SepoliaETH sebagai biaya gas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ----------- VIEW: HISTORY ----------- -->
+      <section class="view" id="view-history">
+        <div class="card">
+          <div class="card-section-title" style="justify-content:space-between; display:flex;">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              Riwayat Transaksi
+            </span>
+            <button class="btn btn-secondary" id="refreshHistoryBtn" style="padding:8px 14px; font-size:12.5px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0115.5-6.5L21 8M21 3v5h-5M21 12a9 9 0 01-15.5 6.5L3 16m0 5v-5h5"/></svg>
+              Refresh
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Arah</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Jumlah</th>
+                  <th>Tx Hash</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <!-- diisi via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="historyEmptyState" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <p>Belum ada riwayat transaksi yang ditemukan di rentang blok terakhir.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ----------- VIEW: PROFILE TOKEN ----------- -->
+      <section class="view" id="view-profile">
+        <div class="card">
+          <div class="card-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            Profil Token PAO
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Nama Token</span>
+            <span class="info-value" id="profileName">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Simbol</span>
+            <span class="info-value" id="profileSymbol">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Desimal</span>
+            <span class="info-value" id="profileDecimals">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Contract Address</span>
+            <span class="info-value" id="profileContract">—
+              <button class="copy-btn" data-copy-target="profileContract" title="Copy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+              </button>
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Owner</span>
+            <span class="info-value" id="profileOwner">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Total Supply</span>
+            <span class="info-value" id="profileTotalSupply">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Network</span>
+            <span class="info-value" id="profileNetwork">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Chain ID</span>
+            <span class="info-value" id="profileChainId">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ----------- VIEW: STATISTIK ----------- -->
+      <section class="view" id="view-stats">
+        <div class="grid grid-3">
+          <div class="card stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <div class="stat-label">Total Supply</div>
+            <div class="stat-value" id="statsTotalSupply">—</div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2"/><circle cx="17" cy="7" r="3.2" opacity="0.5"/></svg>
+            </div>
+            <div class="stat-label">Estimasi Jumlah Holder</div>
+            <div class="stat-value" id="statsHolders">—</div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
+            </div>
+            <div class="stat-label">Total Transaksi Termuat</div>
+            <div class="stat-value" id="statsTxCount">—</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            Catatan
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+            Estimasi jumlah holder dan total transaksi dihitung berdasarkan event
+            <strong>Transfer</strong> yang berhasil diambil dari rentang blok terbaru
+            (lihat pengaturan <code>TX_HISTORY_BLOCK_RANGE</code> di <code>config.js</code>).
+            Angka ini bukan data definitif dari seluruh sejarah blockchain, karena
+            node publik membatasi jumlah blok yang dapat dipindai dalam satu kali query.
+          </p>
+        </div>
+      </section>
+
+      <!-- ----------- VIEW: ADMIN — MINT ----------- -->
+      <section class="view" id="view-mint">
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+              Mint Token PAO
+            </div>
+
+            <div class="admin-warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+              Anda login sebagai Owner Contract. Mint akan menambah total supply token PAO secara permanen.
+            </div>
+
+            <form id="mintForm" autocomplete="off">
+              <div class="form-group">
+                <label class="form-label" for="mintTo">Wallet Tujuan</label>
+                <input type="text" id="mintTo" class="form-input" placeholder="0x..." />
+                <div class="form-error" id="mintToError">Alamat wallet tidak valid.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="mintAmount">Jumlah PAO</label>
+                <input type="text" id="mintAmount" class="form-input" placeholder="0.0" />
+                <div class="form-error" id="mintAmountError">Jumlah tidak valid.</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="mintSubmitBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                Mint Token
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+              Informasi Supply Saat Ini
+            </div>
+            <div class="info-row">
+              <span class="info-label">Total Supply</span>
+              <span class="info-value" id="mintCurrentSupply">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Owner Contract</span>
+              <span class="info-value" id="mintOwnerAddress">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ----------- VIEW: ADMIN — BURN ----------- -->
+      <section class="view" id="view-burn">
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 17a2.5 2.5 0 002.5-2.5c0-1.74-2-2.875-2-5 0 0-1.5 1.5-1.5 3 0 0-1.5-.5-1.5-2 0 0-2 1.5-2 3.5z"/></svg>
+              Burn Token PAO
+            </div>
+
+            <div class="admin-warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+              Burn akan menghapus token secara permanen dari saldo wallet Anda dan mengurangi total supply.
+            </div>
+
+            <form id="burnForm" autocomplete="off">
+              <div class="form-group">
+                <label class="form-label" for="burnAmount">Jumlah Token yang Dibakar</label>
+                <div class="input-suffix-wrap">
+                  <input type="text" id="burnAmount" class="form-input" placeholder="0.0" />
+                  <button type="button" class="input-suffix-btn" id="burnMaxBtn">MAX</button>
+                </div>
+                <div class="form-error" id="burnAmountError">Jumlah tidak valid.</div>
+                <div class="form-hint">Saldo Anda: <span id="burnAvailableBalance">0</span> PAO</div>
+              </div>
+
+              <button type="submit" class="btn btn-danger btn-block" id="burnSubmitBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 17a2.5 2.5 0 002.5-2.5c0-1.74-2-2.875-2-5 0 0-1.5 1.5-1.5 3 0 0-1.5-.5-1.5-2 0 0-2 1.5-2 3.5z"/></svg>
+                Burn Token
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+              Saldo Owner
+            </div>
+            <div class="info-row">
+              <span class="info-label">Saldo PAO Anda</span>
+              <span class="info-value" id="burnCurrentBalance">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Total Supply Saat Ini</span>
+              <span class="info-value" id="burnCurrentSupply">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /#appContent -->
+
+    <div class="footer-note">
+      PAO Wallet · PriaSolo (PAO) Token Dashboard · Ethereum Sepolia Testnet
+    </div>
+
+  </main>
+</div><!-- /.app-shell -->
+
+<!-- Ethers.js v6 (UMD build) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
+
+<script src="js/config.js"></script>
+<script src="js/contract.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
